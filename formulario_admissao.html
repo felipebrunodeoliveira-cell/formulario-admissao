@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Formulário de Admissão</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --brand: #1a56db;
+    --brand-light: #e8f0fe;
+    --success: #0d7a4e;
+    --success-bg: #e6f7ef;
+    --warning: #b45309;
+    --warning-bg: #fffbeb;
+    --danger: #c0392b;
+    --danger-bg: #fef2f2;
+    --text: #111827;
+    --text-2: #4b5563;
+    --text-3: #9ca3af;
+    --border: #e5e7eb;
+    --border-focus: #1a56db;
+    --surface: #ffffff;
+    --surface-2: #f9fafb;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f3f4f6;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  .header {
+    background: var(--brand);
+    padding: 18px 20px;
+    text-align: center;
+  }
+  .header-title {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+  }
+  .header-sub {
+    color: rgba(255,255,255,0.7);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  .progress-wrap {
+    background: var(--surface);
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-label { font-size: 12px; color: var(--text-2); }
+  .progress-step { font-size: 12px; font-weight: 500; color: var(--brand); font-family: 'DM Mono', monospace; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; }
+  .progress-fill { height: 100%; background: var(--brand); border-radius: 2px; transition: width 0.4s ease; }
+
+  .section { display: none; padding: 20px; animation: fadeUp 0.25s ease; }
+  .section.active { display: block; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--brand);
+    background: var(--brand-light);
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .section-title { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 4px; }
+  .section-sub { font-size: 13px; color: var(--text-2); line-height: 1.5; margin-bottom: 20px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+  .field label .req { color: var(--danger); margin-left: 2px; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--brand-focus, var(--brand)); box-shadow: 0 0 0 3px rgba(26,86,219,0.08); }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row .field { margin-bottom: 0; }
+
+  .photo-trigger {
+    width: 100%;
+    padding: 12px;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .photo-trigger:hover { border-color: var(--brand); background: var(--brand-light); color: var(--brand); }
+  .photo-trigger svg { width: 16px; height: 16px; flex-shrink: 0; }
+  input[type="file"] { display: none; }
+
+  .photo-preview {
+    display: none;
+    margin-top: 8px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .photo-preview img { width: 100%; display: block; max-height: 180px; object-fit: cover; }
+  .photo-preview .remove-photo {
+    position: absolute;
+    top: 6px; right: 6px;
+    background: rgba(0,0,0,0.5);
+    border: none;
+    border-radius: 50%;
+    width: 24px; height: 24px;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .photo-badge {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--success);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .photo-badge svg { width: 14px; height: 14px; }
+
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opt {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-2);
+    background: var(--surface);
+    text-align: center;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .opt:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+  .opt.sel { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+  .opt.full { grid-column: 1 / -1; }
+
+  .conditional {
+    display: none;
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .conditional.show { display: block; animation: fadeUp 0.2s ease; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip {
+    padding: 7px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-2);
+    background: var(--surface);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--brand); color: var(--brand); }
+  .chip.sel { border-color: var(--brand); background: var(--brand-light); color: var(--brand); }
+
+  .info-box {
+    background: var(--warning-bg);
+    border: 1px solid #fcd34d;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--warning);
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .info-box svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .success-box {
+    background: var(--success-bg);
+    border: 1px solid #6ee7b7;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--success);
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .filho-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .filho-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .filho-title { font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .btn-remove-filho {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .btn-add {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--brand);
+    cursor: pointer;
+    width: 100%;
+    justify-content: center;
+    margin-top: 2px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-add:hover { background: var(--brand-light); }
+
+  .nav-bar {
+    display: flex;
+    gap: 10px;
+    padding: 16px 20px 0;
+  }
+  .btn-back {
+    padding: 12px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-back:hover { border-color: var(--text-2); color: var(--text); }
+  .btn-next {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--brand);
+    color: #fff;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    letter-spacing: -0.1px;
+  }
+  .btn-next:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-next:not(:disabled):hover { opacity: 0.9; }
+
+  .success-screen {
+    display: none;
+    padding: 40px 24px;
+    text-align: center;
+    animation: fadeUp 0.3s ease;
+  }
+  .success-icon-wrap {
+    width: 64px; height: 64px;
+    background: var(--success-bg);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .success-screen h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 8px; }
+  .success-screen p { font-size: 14px; color: var(--text-2); line-height: 1.6; max-width: 280px; margin: 0 auto; }
+
+  .sending-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .sending-overlay.show { display: flex; }
+  .sending-box {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    text-align: center;
+    width: 220px;
+  }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--brand);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sending-box p { font-size: 14px; color: var(--text-2); font-weight: 500; }
+
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">Formulário de Admissão</div>
+  <div class="header-sub">Preencha todas as informações solicitadas</div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-row">
+    <span class="progress-label" id="prog-label">Dados do RG</span>
+    <span class="progress-step" id="prog-step">1 / 11</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:9%"></div></div>
+</div>
+
+<!-- SEÇÃO 1: RG -->
+<div class="section active" id="s1">
+  <div class="section-tag">Documento de identidade</div>
+  <h1 class="section-title">Dados do RG</h1>
+  <p class="section-sub">Preencha exatamente como está no documento.</p>
+
+  <div class="card">
+    <div class="field"><label>Nome completo <span class="req">*</span></label><input type="text" id="nome" placeholder="Como consta no RG" autocomplete="name"></div>
+    <div class="field"><label>Nome do pai</label><input type="text" id="pai" placeholder="Ou 'Não consta'"></div>
+    <div class="field"><label>Nome da mãe <span class="req">*</span></label><input type="text" id="mae" placeholder="Nome completo"></div>
+    <div class="row">
+      <div class="field"><label>Data de nascimento <span class="req">*</span></label><input type="date" id="nasc"></div>
+      <div class="field"><label>Data de expedição <span class="req">*</span></label><input type="date" id="expedicao"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>CPF <span class="req">*</span></label><input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric"></div>
+      <div class="field"><label>Órgão emissor <span class="req">*</span></label><input type="text" id="orgao" placeholder="Ex: SSP/SP"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Naturalidade <span class="req">*</span></label><input type="text" id="naturalidade" placeholder="Cidade/UF"></div>
+      <div class="field"><label>Nacionalidade <span class="req">*</span></label><input type="text" id="nacionalidade" value="Brasileira"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label>Foto do RG (frente e verso) <span class="req">*</span></label>
+      <button type="button" class="photo-trigger" onclick="triggerPhoto('file-rg')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M9 5l1.5-2h3L15 5"/></svg>
+        Tirar foto ou escolher da galeria
+      </button>
+      <input type="file" id="file-rg" accept="image/*" onchange="handlePhoto(this,'prev-rg','badge-rg')">
+      <div class="photo-preview" id="prev-rg">
+        <img id="img-rg" src="">
+        <button class="remove-photo" onclick="removePhoto('file-rg','prev-rg','badge-rg')">✕</button>
+      </div>
+      <div class="photo-badge" id="badge-rg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Foto adicionada com sucesso
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar"><button class="btn-next" onclick="goTo(2)">Continuar</button></div>
+</div>
+
+<!-- SEÇÃO 2: Estado civil -->
+<div class="section" id="s2">
+  <div class="section-tag">Situação pessoal</div>
+  <h1 class="section-title">Estado civil</h1>
+  <p class="section-sub">Selecione sua situação atual.</p>
+
+  <div class="card">
+    <div class="options-grid">
+      <div class="opt" onclick="selEstado(this,'solteiro')">Solteiro(a)</div>
+      <div class="opt" onclick="selEstado(this,'casado')">Casado(a)</div>
+      <div class="opt full" onclick="selEstado(this,'divorciado')">Divorciado(a)</div>
+    </div>
+    <div class="conditional" id="cond-casado">
+      <div class="divider" style="margin-top:0"></div>
+      <div class="field"><label>Nome completo do(a) cônjuge <span class="req">*</span></label><input type="text" id="conj-nome" placeholder="Nome completo"></div>
+      <div class="field"><label>CPF do(a) cônjuge <span class="req">*</span></label><input type="text" id="conj-cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric"></div>
+      <div class="field">
+        <label>Certidão de casamento <span class="req">*</span></label>
+        <button type="button" class="photo-trigger" onclick="triggerPhoto('file-cert')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg>
+          Tirar foto ou escolher da galeria
+        </button>
+        <input type="file" id="file-cert" accept="image/*" onchange="handlePhoto(this,'prev-cert','badge-cert')">
+        <div class="photo-preview" id="prev-cert"><img id="img-cert" src=""><button class="remove-photo" onclick="removePhoto('file-cert','prev-cert','badge-cert')">✕</button></div>
+        <div class="photo-badge" id="badge-cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Foto adicionada</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn-back" onclick="goTo(1)">Voltar</button>
+    <button class="btn-next" id="btn2" disabled onclick="goTo(3)">Continuar</button>
+  </div>
+</div>
+
+<!-- SEÇÃO 3: Email -->
+<div class="section" id="s3">
+  <div class="section-tag">Contato</div>
+  <h1 class="section-title">E-mail</h1>
+  <p class="section-sub">Usado para comunicados importantes sobre sua admissão.</p>
+  <div class="card">
+    <div class="field"><label>E-mail <span class="req">*</span></label><input type="email" id="email" placeholder="seu@email.com" autocomplete="email" inputmode="email"></div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn-back" onclick="goTo(2)">Voltar</button>
+    <button class="btn-next" onclick="goTo(4)">Continuar</button>
+  </div>
+</div>
+
+<!-- SEÇÃO 4: Filhos -->
+<div class="section" id="s4">
+  <div class="section-tag">Dependentes</div>
+  <h1 class="section-title">Você tem filhos?</h1>
+  <p class="section-sub">Dependentes precisam constar no registro.</p>
+  <div class="card">
+    <div class="options-grid">
+      <div class="opt" onclick="selFilhos(this,'sim')">Sim</div>
+      <div class="opt" onclick="selFilhos(this,'nao')">Não</div>
+    </div>
+    <div class="conditional" id="cond-filhos">
+      <div class="divider" style="margin-top:0"></div>
+      <div id="filhos-lista"></div>
+      <button type="button" class="btn-add" onclick="addFilho()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Adicionar filho(a)
+      </button>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn-back" onclick="goTo(3)">Voltar</button>
+    <button class="btn-next" id="btn4" disabled onclick="goTo(5)">Continuar</button>
+  </div>
+</div>
+
+<!-- SEÇÃO 5: Endereço -->
+<div class="section" id="s5">
+  <div class="section-tag">Localização</div>
+  <h1 class="section-title">Endereço</h1>
+  <p class="section-sub">Seu endereço atual de residência.</p>
+  <div class="card">
+    <div class="field"><label>Rua / Avenida <span class="req">*</span></label><input type="text" id="rua" placeholder="Nome da rua" autocomplete="street-address"></div>
+    <div class="row">
+      <div class="field"><label>Número <span class="req">*</span></label><input type="text" id="numero" placeholder="Ex: 123" inputmode="numeric"></div>
+      <div class="field"><label>Complemento</label><input type="text" id="complemento" placeholder="Apto, bloco…"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Bairro <span class="req">*</span></label><input type="text" id="bairro" placeholder="Bairro"></div>
+      <div class="field"><label>CEP <span class="req">*</span></label><input type="text" id="cep" placeholder="00000-000" maxlength="9" inputmode="numeric"></div>
+    </div>
+    <div class="field"><label>Cidade / UF <span class="req">*</span></label><input type="text" id="cidade" placeholder="Ex: São Paulo / SP" autocomplete="address-level2"></div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn-back" onclick="goTo(4)">Voltar</button>
+    <button class="btn-next" onclick="goTo(6)">Continuar</button>
+  </div>
+</div>
+
+<!-- SEÇÃO 6: Título de eleitor -->
+<div class="section" id="s6">
+  <div class="section-tag">Documentação</div>
+  <h1 class="section-title">Título de eleitor</h1>
+  <p class="section-sub">Dados do seu título eleitoral.</p>
+  <div class="card">
+    <div class="field"><label>Número do título <span class="req">*</span></label><input type="text" id="titulo-num" placeholder="Número completo" inputmode="numeric"></div>
+    <div class="row">
+      <div class="field"><label>Zona <span class="req">*</span></label><input type="text" id="titulo-zona" placeholder="Ex: 001" inputmode="numeric"></div>
+      <div class="field"><label>Seção <span class="req">*</span></label><input type="text" id="titulo-secao" placeholder="Ex: 0042" inputmode="numeric"></div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn-back" onclick="goTo(5)">Voltar</button>
+    <button class="btn-next" onclick="goTo(7)">Continuar</button>
+  </div>
+</div>
+
+<!-- SEÇÃO 7: PIS -->
+<div class="section" id="s7">
+  <div class="section-tag">Documentação</div>
+  <h1 class="section-title">Número do PIS</h1>
+  <p class="section-sub">Quem nunca teve registro em carteira pode não ter o PIS ainda.</p>
+  <div class="card">
+    <div class="options-grid">
+      <div class="opt" onclick="selPis(this,'sim')">Tenho o número</div>
+      <div class="opt" onclick="selPis(this,'nao')">Primeiro emprego</div>
+    </div>
+    <div class="conditional" id="cond-pis">
+      <div class="divider" style="margin-top:0"></div>
+      <div class="field"><label>Número do PIS / NIT <span class="req">*</span></label><input type="text" id="pis-num" placeholder="000.00000.00-0" maxlength="14" inputmode="numeric"></div>
+    </div>
+    <div class="conditional" id="cond-pis-nao">
+      <div class="success-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        Tudo certo! O PIS será gerado no momento da admissão.
+      </div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn-back" onclick="goTo(6)">Voltar</button>
+    <button class="btn-next" id="btn7" disabled onclick="goTo(8)">Continuar</button>
+  </div>
+</div>
+
+<!-- SEÇÃO 8: Reservista -->
+<div class="section" id="s8">
+  <div class="section-tag">Documentação</div>
+  <h1 class="section-title">Certificado de reservista</h1>
+  <p class="section-sub">Obrigatório para candidatos do sexo masculino.</p>
+  <div class="card">
+    <div class="options-grid">
+      <div class="opt" onclick="selReserv(this,'sim')">Tenho o certificado</div>
+      <div class="opt" onclick="selReserv(this,'nao')">Não se aplica</div>
+    </div>
+    <div class="conditional" id="cond-reserv">
+      <div class="divider" style="margin-top:0"></div>
+      <div class="field"><label>RA — Registro de Alistamento <span class="req">*</span></label><input type="text" id="reserv-ra" placeholder="Número do RA"></div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn-back" onclick="goTo(7)">Voltar</button>
+    <button class="btn-next" id="btn8" disabled onclick="goTo(9)">Continuar</button>
+  </div>
+</div>
+
+<!-- SEÇÃO 9: Vale transporte -->
+<div class="section" id="s9">
+  <div class="section-tag">Benefícios</div>
+  <h1 class="section-title">Vale transporte</h1>
+  <p class="section-sub">Selecione todos os meios que usa no trajeto diário.</p>
+  <div class="card">
+    <div class="options-grid">
+      <div class="opt" onclick="selVt(this,'nao')">Não utilizo</div>
+      <div class="opt" onclick="selVt(this,'sim')">Sim, utilizo</div>
+    </div>
+    <div class="conditional" id="cond-vt">
+      <div class="divider" style="margin-top:0"></div>
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:8px">Pode selecionar mais de uma opção:</p>
+      <div class="chips">
+        <div class="chip" data-vt="Ônibus municipal" onclick="toggleChip(this)">Ônibus municipal</div>
+        <div class="chip" data-vt="Ônibus intermunicipal" onclick="toggleChip(this)">Ônibus intermunicipal</div>
+        <div class="chip" data-vt="Metrô" onclick="toggleChip(this)">Metrô</div>
+        <div class="chip" data-vt="Trem" onclick="toggleChip(this)">Trem</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn-back" onclick="goTo(8)">Voltar</button>
+    <button class="btn-next" id="btn9" disabled onclick="goTo(10)">Continuar</button>
+  </div>
+</div>
+
+<!-- SEÇÃO 10: Conta Itaú -->
+<div class="section" id="s10">
+  <div class="section-tag">Dados bancários</div>
+  <h1 class="section-title">Conta no Itaú</h1>
+  <p class="section-sub">O salário será depositado em conta Itaú.</p>
+  <div class="card">
+    <div class="options-grid">
+      <div class="opt" onclick="selItau(this,'sim')">Tenho conta Itaú</div>
+      <div class="opt" onclick="selItau(this,'nao')">Não tenho conta</div>
+    </div>
+    <div class="conditional" id="cond-itau">
+      <div class="divider" style="margin-top:0"></div>
+      <div class="row">
+        <div class="field"><label>Agência <span class="req">*</span></label><input type="text" id="itau-ag" placeholder="0000" inputmode="numeric"></div>
+        <div class="field"><label>Conta <span class="req">*</span></label><input type="text" id="itau-cc" placeholder="00000-0"></div>
+      </div>
+      <div class="field">
+        <label>Foto do cartão ou comprovante <span class="req">*</span></label>
+        <button type="button" class="photo-trigger" onclick="triggerPhoto('file-itau')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg>
+          Tirar foto ou escolher da galeria
+        </button>
+        <input type="file" id="file-itau" accept="image/*" onchange="handlePhoto(this,'prev-itau','badge-itau')">
+        <div class="photo-preview" id="prev-itau"><img id="img-itau" src=""><button class="remove-photo" onclick="removePhoto('file-itau','prev-itau','badge-itau')">✕</button></div>
+        <div class="photo-badge" id="badge-itau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Foto adicionada</div>
+      </div>
+    </div>
+    <div class="conditional" id="cond-sem-itau">
+      <div class="info-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span>Sem problema! Enviaremos uma carta de encaminhamento para abertura de conta no seu e-mail.</span>
+      </div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn-back" onclick="goTo(9)">Voltar</button>
+    <button class="btn-next" id="btn10" disabled onclick="goTo(11)">Continuar</button>
+  </div>
+</div>
+
+<!-- SEÇÃO 11: Uniforme -->
+<div class="section" id="s11">
+  <div class="section-tag">Uniforme</div>
+  <h1 class="section-title">Tamanho do uniforme</h1>
+  <p class="section-sub">Para preparar seu kit antes da admissão.</p>
+  <div class="card">
+    <div class="field">
+      <label>Camiseta <span class="req">*</span></label>
+      <select id="uni-camisa">
+        <option value="">Selecione o tamanho</option>
+        <option>PP</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>XGG</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Calça <span class="req">*</span></label>
+      <select id="uni-calca">
+        <option value="">Selecione o tamanho</option>
+        <option>36</option><option>38</option><option>40</option><option>42</option><option>44</option><option>46</option><option>48</option><option>50</option><option>52</option><option>54</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Sapato / calçado (nº) <span class="req">*</span></label>
+      <select id="uni-sapato">
+        <option value="">Selecione o número</option>
+        <option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option>
+      </select>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn-back" onclick="goTo(10)">Voltar</button>
+    <button class="btn-next" onclick="submitForm()">Enviar dados</button>
+  </div>
+</div>
+
+<!-- Tela de sucesso -->
+<div class="success-screen" id="success-screen">
+  <div class="success-icon-wrap">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+  </div>
+  <h2>Dados enviados!</h2>
+  <p>Suas informações foram recebidas com sucesso. O RH entrará em contato assim que a data de admissão for confirmada.</p>
+</div>
+
+<!-- Overlay de envio -->
+<div class="sending-overlay" id="sending-overlay">
+  <div class="sending-box">
+    <div class="spinner"></div>
+    <p>Enviando dados…</p>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURAÇÃO — troque pela URL do seu Apps Script após publicar
+// ============================================================
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbL9gutbsivukYOn4I79eOUzI9Qh8ExZCXFSwvX6SqqJM2TKvenjmvbDQKbPtzpd4O7w/exec';
+
+// ============================================================
+// Estado
+// ============================================================
+let currentSection = 1;
+const totalSections = 11;
+const sectionLabels = [
+  '', 'Dados do RG', 'Estado civil', 'E-mail', 'Filhos',
+  'Endereço', 'Título de eleitor', 'PIS', 'Reservista',
+  'Vale transporte', 'Conta Itaú', 'Uniforme'
+];
+let estadoCivil = '';
+let temFilhos = '';
+let temPis = '';
+let temReserv = '';
+let temVt = '';
+let temItau = '';
+let filhoCount = 0;
+let photoData = {};
+
+// ============================================================
+// Navegação
+// ============================================================
+function goTo(n) {
+  document.getElementById('s' + currentSection).classList.remove('active');
+  currentSection = n;
+  document.getElementById('s' + n).classList.add('active');
+  document.getElementById('prog-fill').style.width = ((n / totalSections) * 100) + '%';
+  document.getElementById('prog-label').textContent = sectionLabels[n];
+  document.getElementById('prog-step').textContent = n + ' / ' + totalSections;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// Fotos
+// ============================================================
+function triggerPhoto(fileId) {
+  document.getElementById(fileId).click();
+}
+
+function handlePhoto(input, prevId, badgeId) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const imgId = prevId.replace('prev-', 'img-');
+    const imgEl = document.getElementById(imgId);
+    if (imgEl) imgEl.src = e.target.result;
+    document.getElementById(prevId).style.display = 'block';
+    document.getElementById(badgeId).style.display = 'flex';
+    photoData[input.id] = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto(fileId, prevId, badgeId) {
+  document.getElementById(fileId).value = '';
+  document.getElementById(prevId).style.display = 'none';
+  document.getElementById(badgeId).style.display = 'none';
+  delete photoData[fileId];
+}
+
+// ============================================================
+// Seletores condicionais
+// ============================================================
+function selEstado(el, val) {
+  document.querySelectorAll('#s2 .opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  estadoCivil = val;
+  document.getElementById('cond-casado').classList.toggle('show', val === 'casado');
+  document.getElementById('btn2').disabled = false;
+}
+
+function selFilhos(el, val) {
+  document.querySelectorAll('#s4 .opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  temFilhos = val;
+  document.getElementById('cond-filhos').classList.toggle('show', val === 'sim');
+  if (val === 'sim' && document.getElementById('filhos-lista').children.length === 0) addFilho();
+  document.getElementById('btn4').disabled = false;
+}
+
+function addFilho() {
+  filhoCount++;
+  const id = filhoCount;
+  const div = document.createElement('div');
+  div.className = 'filho-card';
+  div.id = 'filho-' + id;
+  div.innerHTML = `
+    <div class="filho-header">
+      <span class="filho-title">Filho(a) ${id}</span>
+      ${id > 1 ? `<button class="btn-remove-filho" onclick="removeFilho(${id})">Remover</button>` : ''}
+    </div>
+    <div class="field"><label>Nome completo</label><input type="text" id="f${id}-nome" placeholder="Nome completo"></div>
+    <div class="row">
+      <div class="field"><label>Data de nascimento</label><input type="date" id="f${id}-nasc"></div>
+      <div class="field"><label>CPF</label><input type="text" id="f${id}-cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric"></div>
+    </div>
+    <div class="field">
+      <label>Certidão de nascimento</label>
+      <button type="button" class="photo-trigger" onclick="triggerPhoto('file-f${id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:16px;height:16px"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg>
+        Tirar foto ou escolher da galeria
+      </button>
+      <input type="file" id="file-f${id}" accept="image/*" onchange="handlePhoto(this,'prev-f${id}','badge-f${id}')">
+      <div class="photo-preview" id="prev-f${id}"><img id="img-f${id}" src=""><button class="remove-photo" onclick="removePhoto('file-f${id}','prev-f${id}','badge-f${id}')">✕</button></div>
+      <div class="photo-badge" id="badge-f${id}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Foto adicionada
+      </div>
+    </div>`;
+  document.getElementById('filhos-lista').appendChild(div);
+}
+
+function removeFilho(id) {
+  const el = document.getElementById('filho-' + id);
+  if (el) el.remove();
+}
+
+function selPis(el, val) {
+  document.querySelectorAll('#s7 .opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  temPis = val;
+  document.getElementById('cond-pis').classList.toggle('show', val === 'sim');
+  document.getElementById('cond-pis-nao').classList.toggle('show', val === 'nao');
+  document.getElementById('btn7').disabled = false;
+}
+
+function selReserv(el, val) {
+  document.querySelectorAll('#s8 .opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  temReserv = val;
+  document.getElementById('cond-reserv').classList.toggle('show', val === 'sim');
+  document.getElementById('btn8').disabled = false;
+}
+
+function selVt(el, val) {
+  document.querySelectorAll('#s9 .options-grid .opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  temVt = val;
+  document.getElementById('cond-vt').classList.toggle('show', val === 'sim');
+  document.getElementById('btn9').disabled = false;
+}
+
+function toggleChip(el) {
+  el.classList.toggle('sel');
+}
+
+function selItau(el, val) {
+  document.querySelectorAll('#s10 .opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  temItau = val;
+  document.getElementById('cond-itau').classList.toggle('show', val === 'sim');
+  document.getElementById('cond-sem-itau').classList.toggle('show', val === 'nao');
+  document.getElementById('btn10').disabled = false;
+}
+
+// ============================================================
+// Máscaras
+// ============================================================
+function maskCPF(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 11);
+  v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  el.value = v;
+}
+function maskCEP(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 8);
+  if (v.length > 5) v = v.slice(0, 5) + '-' + v.slice(5);
+  el.value = v;
+}
+function maskPIS(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 11);
+  v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{5})(\d)/, '$1.$2').replace(/(\d{2})(\d{1})$/, '$1-$2');
+  el.value = v;
+}
+
+document.getElementById('cpf').addEventListener('input', function(){ maskCPF(this); });
+document.getElementById('cep').addEventListener('input', function(){ maskCEP(this); });
+document.addEventListener('input', function(e) {
+  if (e.target.id === 'conj-cpf') maskCPF(e.target);
+  if (e.target.id === 'pis-num') maskPIS(e.target);
+  if (e.target.id && e.target.id.match(/^f\d+-cpf$/)) maskCPF(e.target);
+});
+
+// ============================================================
+// Coleta de dados para envio
+// ============================================================
+function coletarDados() {
+  const vtSelecionados = [...document.querySelectorAll('.chip.sel')].map(c => c.dataset.vt).join(', ');
+
+  const filhos = [];
+  for (let i = 1; i <= filhoCount; i++) {
+    const el = document.getElementById('filho-' + i);
+    if (!el) continue;
+    filhos.push({
+      nome: (document.getElementById('f' + i + '-nome') || {}).value || '',
+      nasc: (document.getElementById('f' + i + '-nasc') || {}).value || '',
+      cpf: (document.getElementById('f' + i + '-cpf') || {}).value || '',
+      fotoCertidao: photoData['file-f' + i] || ''
+    });
+  }
+
+  return {
+    // RG
+    nome: v('nome'), pai: v('pai'), mae: v('mae'),
+    nasc: v('nasc'), expedicao: v('expedicao'),
+    cpf: v('cpf'), orgao: v('orgao'),
+    naturalidade: v('naturalidade'), nacionalidade: v('nacionalidade'),
+    fotoRG: photoData['file-rg'] || '',
+    // Estado civil
+    estadoCivil,
+    conjNome: v('conj-nome'), conjCpf: v('conj-cpf'),
+    fotoCertCasamento: photoData['file-cert'] || '',
+    // Contato
+    email: v('email'),
+    // Filhos
+    temFilhos,
+    filhos: JSON.stringify(filhos),
+    // Endereço
+    rua: v('rua'), numero: v('numero'), complemento: v('complemento'),
+    bairro: v('bairro'), cep: v('cep'), cidade: v('cidade'),
+    // Eleitor
+    tituloNum: v('titulo-num'), tituloZona: v('titulo-zona'), tituloSecao: v('titulo-secao'),
+    // PIS
+    temPis, pisNum: v('pis-num'),
+    // Reservista
+    temReserv, reservRA: v('reserv-ra'),
+    // VT
+    temVt, vtTipos: vtSelecionados,
+    // Itaú
+    temItau,
+    itauAg: v('itau-ag'), itauCC: v('itau-cc'),
+    fotoItau: photoData['file-itau'] || '',
+    // Uniforme
+    uniCamisa: v('uni-camisa'), uniCalca: v('uni-calca'), uniSapato: v('uni-sapato'),
+    // Meta
+    dataEnvio: new Date().toLocaleString('pt-BR')
+  };
+}
+
+function v(id) {
+  const el = document.getElementById(id);
+  return el ? el.value : '';
+}
+
+// ============================================================
+// Envio
+// ============================================================
+async function submitForm() {
+  const overlay = document.getElementById('sending-overlay');
+  overlay.classList.add('show');
+
+  const dados = coletarDados();
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dados)
+    });
+  } catch (e) {
+    console.error('Erro ao enviar:', e);
+  }
+
+  overlay.classList.remove('show');
+  document.getElementById('s11').classList.remove('active');
+  document.getElementById('success-screen').style.display = 'block';
+  document.getElementById('prog-fill').style.width = '100%';
+  document.getElementById('prog-label').textContent = 'Concluído';
+  document.getElementById('prog-step').textContent = '✓';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
